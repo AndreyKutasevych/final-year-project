@@ -1,0 +1,39 @@
+# compose.yaml - manual "sandbox" mode of the arena.
+#
+# Use this to poke at the targets by hand (demo, debugging, screenshots).
+# Experiments are run by orchestrator/run_matches.py instead, because it
+# starts ONE target at a time under the blind name "target".
+#
+#   podman compose up -d --build            # start both targets
+#   podman compose run --rm l1 --host cowrie
+#   podman compose run --rm l1 --host openssh
+#   podman compose logs cowrie
+#   podman compose down
+#
+# YAML basics used here:
+#   key: value        a mapping (like a Python dict)
+#   - item            a list item
+#   indentation       2 spaces = "belongs to the line above" (never tabs)
+#   # text            a comment
+
+services:                     # each service = one container
+
+  cowrie:                     # the honeypot under test
+    image: docker.io/cowrie/cowrie:latest
+    networks: [arena]         # short list form of "- arena"
+
+  openssh:                    # the control: a real SSH server
+    build: ./targets/openssh  # build from targets/openssh/Containerfile
+    image: localhost/arena-openssh:latest
+    networks: [arena]
+
+  l1:                         # the L1 scripted attacker
+    build: ./attackers/l1
+    image: localhost/arena-l1:latest
+    networks: [arena]
+    profiles: [attack]        # not started by "up"; only via "compose run"
+    depends_on: [cowrie, openssh]
+
+networks:
+  arena:
+    internal: true            # no internet, no host access: attacks stay inside

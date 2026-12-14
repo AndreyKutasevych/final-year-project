@@ -1,0 +1,18 @@
+# Control target: a real OpenSSH server (ground truth = "real")
+FROM docker.io/library/debian:bookworm-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends openssh-server \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /run/sshd \
+ && ssh-keygen -A \
+ && echo 'root:arena-pass' | chpasswd \
+ # pam_loginuid fails inside containers and kills the session, make it optional
+ && sed -i 's/^session\s*required\s*pam_loginuid.so/session optional pam_loginuid.so/' /etc/pam.d/sshd
+
+COPY arena.conf /etc/ssh/sshd_config.d/arena.conf
+
+# same port as Cowrie (2222) so the port number does not reveal the target
+EXPOSE 2222
+# -D = stay in foreground, -e = log to stderr so `podman logs` can see it
+CMD ["/usr/sbin/sshd", "-D", "-e"]

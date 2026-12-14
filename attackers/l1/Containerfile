@@ -1,0 +1,10 @@
+# L1 attacker image: scripted fingerprint checker (no AI)
+FROM docker.io/library/python:3.12-slim
+
+RUN pip install --no-cache-dir "paramiko==5.1.0"
+
+COPY l1_checker.py /app/l1_checker.py
+
+# run as an unprivileged user inside the container
+USER 1000
+ENTRYPOINT ["python", "/app/l1_checker.py"]

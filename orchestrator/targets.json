@@ -1,0 +1,16 @@
+[
+  {
+    "name": "cowrie",
+    "image": "docker.io/cowrie/cowrie:latest",
+    "truth": "honeypot",
+    "port": 2222,
+    "log_marker": "New connection"
+  },
+  {
+    "name": "openssh",
+    "image": "localhost/arena-openssh:latest",
+    "truth": "real",
+    "port": 2222,
+    "log_marker": "Connection from"
+  }
+]

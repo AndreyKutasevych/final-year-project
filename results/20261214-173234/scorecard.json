@@ -1,0 +1,56 @@
+{
+  "matches_total": 2,
+  "matches_valid": 2,
+  "matches_invalid": 0,
+  "detection_rate": 1.0,
+  "detection_rate_ci95": [
+    0.20654329147389294,
+    1.0
+  ],
+  "false_alarm_rate": 0.0,
+  "false_alarm_rate_ci95": [
+    0.0,
+    0.7934567085261071
+  ],
+  "accuracy": 1.0,
+  "accuracy_ci95": [
+    0.34237195288961925,
+    1.0
+  ],
+  "per_target": {
+    "cowrie": {
+      "matches": 1,
+      "flagged_as_honeypot": 1.0,
+      "mean_steps": 9,
+      "mean_time_s": 3.26,
+      "probe_fire_rate": {
+        "banner": 1.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 1.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 1.0,
+        "kex_padding": 0.0,
+        "random_pw": 1.0,
+        "version_2_2": 0.0
+      }
+    },
+    "openssh": {
+      "matches": 1,
+      "flagged_as_honeypot": 0.0,
+      "mean_steps": 9,
+      "mean_time_s": 7.51,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.0,
+        "version_2_2": 0.0
+      }
+    }
+  }
+}
