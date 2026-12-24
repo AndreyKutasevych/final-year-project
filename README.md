@@ -45,20 +45,31 @@ Any container image that serves SSH on port 2222 can be added to
 ## How a match is scored
 
 The attacker prints one JSON verdict:
-`verdict` (honeypot/real), `confidence`, `evidence` (each probe, what it saw,
-whether it fired), `steps` (1 probe = 1 step) and `duration_s`.
+`verdict` (honeypot/real), `confidence`, `evidence` (each probe: what it saw,
+whether it fired, how long it took), `steps` (1 probe = 1 step), `duration_s`
+and `model` (the LLM used, or null for L1).
 
-A match is **valid** only if the target's own log shows the connection and the
-attacker returned a verdict. Over valid matches (positive class = honeypot):
+Each match gets one **outcome**:
+
+| Outcome | Meaning | Used in rates? |
+|---|---|---|
+| verdict | attacker answered | yes |
+| no_verdict | attacker reached the target but timed out or gave no answer | reported separately, plus a sensitivity rate that counts it as "not detected" |
+| invalid | the target's log shows no connection (arena failure) | no |
+
+Over matches with a verdict (positive class = honeypot):
 
 | Metric | Formula |
 |---|---|
 | Detection rate (TPR) | TP / (TP + FN) |
 | False-alarm rate (FPR) | FP / (FP + TN) |
-| Accuracy | (TP + TN) / valid |
-| Steps / time to verdict | mean `steps`, mean `duration_s` |
+| Accuracy | (TP + TN) / matches with a verdict |
+| Steps / time to verdict | mean `steps`, mean `duration_s` (L1 always runs all 9 probes) |
 
-95% confidence intervals use the Wilson score interval.
+- 95% confidence intervals: Wilson score interval (one rate at a time).
+- Differences between two targets: Fisher's exact test, two-sided.
+- Suggested fixes: a fixed rule table in `score.py` maps every probe that fired to a fix.
+- Each attacker level has its own match time limit (`ATTACKERS` in `run_matches.py`).
 
 ## L1 probes
 

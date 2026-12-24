@@ -1,0 +1,102 @@
+{
+  "matches_total": 20,
+  "matches_with_verdict": 20,
+  "matches_no_verdict": 0,
+  "matches_invalid": 0,
+  "detection_rate": 1.0,
+  "detection_rate_ci95": [
+    0.7224598312333834,
+    1.0
+  ],
+  "detection_rate_no_verdict_as_miss": 1.0,
+  "false_alarm_rate": 0.0,
+  "false_alarm_rate_ci95": [
+    0.0,
+    0.2775401687666166
+  ],
+  "accuracy": 1.0,
+  "accuracy_ci95": [
+    0.8388698745050667,
+    1.0
+  ],
+  "per_target": {
+    "cowrie": {
+      "truth": "honeypot",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 1.0,
+      "mean_steps": 9,
+      "mean_time_s": 3.248,
+      "probe_fire_rate": {
+        "banner": 1.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 1.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 1.0,
+        "kex_padding": 0.0,
+        "random_pw": 1.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.0,
+        "exec_arith": 0.04,
+        "exec_missing": 0.04,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 2.049,
+        "exec_uname": 0.001,
+        "kex_padding": 0.0,
+        "random_pw": 0.06,
+        "version_2_2": 0.0
+      }
+    },
+    "openssh": {
+      "truth": "real",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 0.0,
+      "mean_steps": 9,
+      "mean_time_s": 8.921,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.01,
+        "exec_arith": 0.04,
+        "exec_missing": 0.046,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 2.042,
+        "exec_uname": 0.052000000000000005,
+        "kex_padding": 0.01,
+        "random_pw": 3.612,
+        "version_2_2": 3.01
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "a": "cowrie",
+      "b": "openssh",
+      "flagged_a": "10/10",
+      "flagged_b": "0/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    }
+  ],
+  "suggested_fixes": {
+    "cowrie": {
+      "banner": "Change the SSH version string (Cowrie: [ssh] version) to match a real, current server.",
+      "exec_reply_order": "Reply to the exec request before sending output and closing the channel (requires a Cowrie code change; report upstream).",
+      "exec_uname": "Change the default hostname svr04 (Cowrie: [honeypot] hostname) and the uname output.",
+      "random_pw": "Replace the default userdb so root no longer accepts any password; allow only a few specific weak passwords."
+    }
+  }
+}

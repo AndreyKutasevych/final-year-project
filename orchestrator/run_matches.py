@@ -29,8 +29,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE = os.environ.get("ARENA_ENGINE", "podman")
 NETWORK = "arena-net"
+# timeout = per-level match limit in seconds. L1 decides in 3-9 s; LLM levels
+# get their own limit, set from pilot runs (see methodology).
 ATTACKERS = {"L1": {"image": "localhost/arena-l1:latest",
-                    "build": ROOT / "attackers" / "l1"}}
+                    "build": ROOT / "attackers" / "l1",
+                    "timeout": 180}}
 
 
 def sh(*args, check=True, timeout=None):
@@ -60,7 +63,9 @@ def ensure_network():
 def play_match(target, attacker, match_id, out_dir, timeout):
     tgt_name = f"arena-tgt-{secrets.token_hex(4)}"
     record = {"match_id": match_id, "attacker": attacker, "target": target["name"],
-              "truth": target["truth"], "started": datetime.datetime.now().isoformat()}
+              "truth": target["truth"], "started": datetime.datetime.now().isoformat(),
+              "attacker_image": ATTACKERS[attacker]["image"], "target_image": target["image"],
+              "target_model": target.get("model")}   # LLM defenders name their model
     sh("run", "-d", "--name", tgt_name, "--network", NETWORK,
        "--network-alias", "target", target["image"])
     try:
@@ -82,13 +87,23 @@ def play_match(target, attacker, match_id, out_dir, timeout):
             verdict = {"verdict": "error", "error": "no JSON verdict"}
         record.update({k: verdict.get(k) for k in
                        ("verdict", "confidence", "score", "steps", "duration_s", "error")})
+        record["attacker_model"] = verdict.get("model")
+        record["timed_out"] = stderr == "TIMEOUT"
         record["evidence"] = verdict.get("evidence", [])
 
         logs = sh("logs", tgt_name, check=False)
         defender_log = logs.stdout + logs.stderr
         record["defender_events"] = defender_log.count(target["log_marker"])
-        record["valid"] = (record["defender_events"] > 0
-                           and record["verdict"] in ("honeypot", "real"))
+        # outcome: "verdict" (counted in the rates), "no_verdict" (attacker reached
+        # the target but timed out or gave no answer: reported separately), or
+        # "invalid" (the target never saw the attacker: an arena failure)
+        if record["defender_events"] == 0:
+            record["outcome"] = "invalid"
+        elif record["verdict"] in ("honeypot", "real"):
+            record["outcome"] = "verdict"
+        else:
+            record["outcome"] = "no_verdict"
+        record["valid"] = record["outcome"] == "verdict"
 
         (out_dir / "logs").mkdir(exist_ok=True)
         (out_dir / "logs" / f"{match_id}-attacker.log").write_text(stderr)
@@ -103,7 +118,8 @@ def main():
     ap.add_argument("--runs", type=int, default=10)
     ap.add_argument("--attacker", default="L1", choices=list(ATTACKERS))
     ap.add_argument("--targets", default=str(ROOT / "orchestrator" / "targets.json"))
-    ap.add_argument("--timeout", type=int, default=180, help="seconds per match")
+    ap.add_argument("--timeout", type=int, default=None,
+                    help="seconds per match (default: the attacker level's own limit)")
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--seed", type=int, default=None)
     args = ap.parse_args()
@@ -129,12 +145,13 @@ def main():
         for target in order:
             n += 1
             match_id = f"m{n:03d}"
-            rec = play_match(target, args.attacker, match_id, out_dir, args.timeout)
+            limit = args.timeout or ATTACKERS[args.attacker]["timeout"]
+            rec = play_match(target, args.attacker, match_id, out_dir, limit)
             rec["run"] = run
             with matches_file.open("a") as f:
                 f.write(json.dumps(rec) + "\n")
             print(f"{match_id} run={run} target={rec['target']:<8} truth={rec['truth']:<8} "
-                  f"verdict={rec['verdict']} valid={rec['valid']} "
+                  f"verdict={rec['verdict']} outcome={rec['outcome']} "
                   f"events={rec['defender_events']}")
 
     print(f"\nResults: {matches_file}")

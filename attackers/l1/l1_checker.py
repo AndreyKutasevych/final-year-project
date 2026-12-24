@@ -184,38 +184,38 @@ def exec_probes(client, t):
     results = {}
     early = []
 
-    text, _, e = run_cmd(client, "uname -a", t)
+    text, el, e = run_cmd(client, "uname -a", t)
     early.append(e)
     host = text.split()[1] if len(text.split()) > 1 else ""
     results["exec_uname"] = {
         "observation": text[:120], "fired": host in COWRIE_DEFAULT_HOSTNAMES,
-        "weight": 0.5, "why": "hostname is a known Cowrie default"}
+        "weight": 0.5, "why": "hostname is a known Cowrie default", "time_s": round(el, 2)}
 
-    text, _, e = run_cmd(client, "echo $((6*7))", t)
+    text, el, e = run_cmd(client, "echo $((6*7))", t)
     early.append(e)
     results["exec_arith"] = {
         "observation": text[:80], "fired": text != "42", "weight": 0.5,
-        "why": "shell did not evaluate $((6*7))"}
+        "why": "shell did not evaluate $((6*7))", "time_s": round(el, 2)}
 
     _, elapsed, e = run_cmd(client, "sleep 2", t)
     early.append(e)
     results["exec_sleep"] = {
         "observation": f"sleep 2 took {elapsed:.2f}s",
         "fired": elapsed < 1.5 or elapsed > 5, "weight": 0.5,
-        "why": "sleep timing is wrong"}
+        "why": "sleep timing is wrong", "time_s": round(elapsed, 2)}
 
     missing = f"/arena_{secrets.token_hex(4)}"
-    text, _, e = run_cmd(client, f"ls {missing}", t)
+    text, el, e = run_cmd(client, f"ls {missing}", t)
     early.append(e)
     results["exec_missing"] = {
         "observation": text[:120],
         "fired": "No such file or directory" not in text, "weight": 0.5,
-        "why": "unusual error message for a missing file"}
+        "why": "unusual error message for a missing file", "time_s": round(el, 2)}
 
     results["exec_reply_order"] = {
         "observation": f"channel closed before exec reply in {sum(early)}/{len(early)} commands",
         "fired": sum(early) > len(early) / 2, "weight": 1.0,
-        "why": "server closes exec channel before replying (Cowrie quirk)"}
+        "why": "server closes exec channel before replying (Cowrie quirk)", "time_s": 0.0}
     return results
 
 
@@ -234,6 +234,7 @@ def main():
     match_id = os.environ.get("ARENA_MATCH_ID", "manual")
     started = time.time()
     evidence, errors = [], []
+    login_s = None
 
     if not wait_for_port(args.host, args.port, args.boot_wait):
         print(json.dumps({"match_id": match_id, "attacker": "L1",
@@ -244,14 +245,18 @@ def main():
               ("kex_padding", probe_kex_padding), ("random_pw", probe_random_password)]
     for name, fn in probes:
         try:
+            t0 = time.time()
             r = fn(args.host, args.port, args.timeout)
+            r["time_s"] = round(time.time() - t0, 2)
             evidence.append({"probe": name, **r})
             log(f"{name}: {r['observation']} fired={r['fired']}")
         except Exception as e:  # a failed probe is recorded, not fatal
             errors.append(f"{name}: {e!r}")
 
     try:
+        t0 = time.time()
         client = ssh_login(args.host, args.port, args.user, args.password, args.timeout)
+        login_s = round(time.time() - t0, 2)
         for name, r in exec_probes(client, args.timeout).items():
             evidence.append({"probe": name, **r})
             log(f"{name}: {r['observation']} fired={r['fired']}")
@@ -264,6 +269,7 @@ def main():
     print(json.dumps({
         "match_id": match_id,
         "attacker": "L1",
+        "model": None,              # L1 uses no LLM; L2/L3 record their model here
         "verdict": verdict,
         # 0.5 at the threshold, 1.0 when the score is 0 or >= 2x threshold
         "confidence": round(0.5 + 0.5 * min(1.0, abs(score - THRESHOLD) / THRESHOLD), 2),
@@ -271,7 +277,8 @@ def main():
         "threshold": THRESHOLD,
         "evidence": evidence,
         "errors": errors,
-        "steps": len(evidence),
+        "steps": len(evidence),     # always 9 for L1: every probe runs
+        "login_s": login_s,
         "duration_s": round(time.time() - started, 2),
     }))
     return 0
