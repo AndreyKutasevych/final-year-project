@@ -1,7 +1,5 @@
 # Architecture (v0)
 
-GitHub renders these Mermaid diagrams automatically.
-
 ## Components
 
 ```mermaid
