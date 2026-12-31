@@ -12,36 +12,6 @@ blinded matches, a scorecard with confidence intervals, a test for differences a
 rule-based suggested fixes. LLM attackers (L2, L3) and LLM-based and hybrid honeypots
 come in Semester 2.
 
-## Layout
-
-```
-attackers/l1/          L1 scripted attacker (no AI): l1_checker.py + Containerfile
-targets/openssh/       real OpenSSH server, the control (Containerfile + arena.conf)
-targets/dropbear/      real Dropbear server, the second control
-targets/sshesame/      sshesame honeypot, third-party, built from source
-targets/beelzebub/     Beelzebub honeypot, third-party, rule-based SSH service
-orchestrator/          run_matches.py (referee), score.py (scorecard), targets.json
-docs/                  architecture diagrams
-results/               one folder per run: matches.jsonl, scorecard.md, scorecard.json
-```
-
-Cowrie has no folder: it is pulled ready-made from Docker Hub.
-
-## Quick start (Linux, rootless Podman)
-
-```bash
-# build the attacker and the targets you build yourself (once, and after any change) future work will include auto build for every image, but for this experiment image-by-image build is a safer strategy( not just podman any images can be used, podman was used for this experiment primarily, except for cowrie, which is a default docker shipped image)
-podman build -t localhost/arena-l1:latest        attackers/l1
-podman build -t localhost/arena-openssh:latest   targets/openssh
-podman build -t localhost/arena-dropbear:latest  targets/dropbear
-podman build -t localhost/arena-sshesame:latest  targets/sshesame
-podman build -t localhost/arena-beelzebub:latest targets/beelzebub
-podman pull docker.io/cowrie/cowrie:latest
-
-python3 orchestrator/run_matches.py --runs 1     # smoke test: one match per target
-python3 orchestrator/run_matches.py --runs 10    # experiment
-```
-
 `--build` rebuilds L1 and OpenSSH and pulls ready-made images before running; the other
 targets are built with the commands above. Each run plays every target in `targets.json`
 once, in a new random order. Output goes to `results/<timestamp>/`.
