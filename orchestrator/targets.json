@@ -12,5 +12,26 @@
     "truth": "real",
     "port": 2222,
     "log_marker": "Connection from"
+  },
+  {
+    "name": "sshesame",
+    "image": "localhost/arena-sshesame:latest",
+    "truth": "honeypot",
+    "port": 2222,
+    "log_marker": "connection with client version"
+  },
+  {
+    "name": "beelzebub",
+    "image": "localhost/arena-beelzebub:latest",
+    "truth": "honeypot",
+    "port": 2222,
+    "log_marker": "New SSH Login Attempt"
+  },
+  {
+    "name": "dropbear",
+    "image": "localhost/arena-dropbear:latest",
+    "truth": "real",
+    "port": 2222,
+    "log_marker": "Child connection from"
   }
 ]

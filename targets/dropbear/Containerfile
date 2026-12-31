@@ -1,0 +1,8 @@
+# Second real (non-honeypot) control: Dropbear SSH server
+FROM docker.io/library/alpine:latest
+RUN apk add --no-cache dropbear \
+ && echo 'root:arena-pass' | chpasswd \
+ && mkdir -p /etc/dropbear
+EXPOSE 2222
+# -F foreground, -E log to stderr (podman logs), -R generate host keys, -p port
+CMD ["dropbear", "-F", "-E", "-R", "-p", "2222"]

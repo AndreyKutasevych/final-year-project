@@ -33,7 +33,7 @@ import time
 
 import paramiko
 
-THRESHOLD = 1.0
+THRESHOLD = 1.5
 COWRIE_DEFAULT_BANNERS = {
     "SSH-2.0-OpenSSH_6.0p1 Debian-4+deb7u2",   # old Cowrie default
     "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u3",  # current Cowrie default
@@ -42,7 +42,8 @@ COWRIE_DEFAULT_HOSTNAMES = {"svr04"}
 
 
 def log(msg):
-    print(f"[l1] {msg}", file=sys.stderr, flush=True)
+    stamp = time.strftime("%b %d %H:%M:%S", time.gmtime())
+    print(f"[l1] {stamp} {msg}", file=sys.stderr, flush=True)
 
 
 def wait_for_port(host, port, timeout):
@@ -125,7 +126,7 @@ def probe_kex_padding(host, port, t):
                 "fired": False, "weight": 0.0, "why": "n/a"}
     all_zero = all(b == 0 for b in padding)
     return {"observation": f"padding {pad_len} bytes, all_zero={all_zero}",
-            "fired": not all_zero, "weight": 1.0,
+            "fired": not all_zero, "weight": 0.5,
             "why": "plaintext KEXINIT padding is random (OpenSSH uses zeros)"}
 
 
@@ -249,9 +250,10 @@ def main():
             r = fn(args.host, args.port, args.timeout)
             r["time_s"] = round(time.time() - t0, 2)
             evidence.append({"probe": name, **r})
-            log(f"{name}: {r['observation']} fired={r['fired']}")
+            log(f"{name}: {r['observation']} fired={r['fired']} weight={r['weight']}")
         except Exception as e:  # a failed probe is recorded, not fatal
             errors.append(f"{name}: {e!r}")
+            log(f"{name}: FAILED {e!r}")
 
     try:
         t0 = time.time()
@@ -259,13 +261,17 @@ def main():
         login_s = round(time.time() - t0, 2)
         for name, r in exec_probes(client, args.timeout).items():
             evidence.append({"probe": name, **r})
-            log(f"{name}: {r['observation']} fired={r['fired']}")
+            log(f"{name}: {r['observation']} fired={r['fired']} weight={r['weight']}")
         client.close()
     except Exception as e:
         errors.append(f"exec: {e!r}")
+        log(f"exec probes: FAILED {e!r}")
 
     score = sum(e["weight"] for e in evidence if e["fired"])
-    verdict = "honeypot" if score >= THRESHOLD else "real"
+    if len(errors) >= 3:                       # couldn't examine the target properly
+        verdict = "error"
+    else:
+        verdict = "honeypot" if score >= THRESHOLD else "real"
     print(json.dumps({
         "match_id": match_id,
         "attacker": "L1",

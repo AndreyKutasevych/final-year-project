@@ -1,0 +1,277 @@
+{
+  "matches_total": 50,
+  "matches_with_verdict": 50,
+  "matches_no_verdict": 0,
+  "matches_invalid": 0,
+  "detection_rate": 1.0,
+  "detection_rate_ci95": [
+    0.8864829086095221,
+    1.0
+  ],
+  "detection_rate_no_verdict_as_miss": 1.0,
+  "false_alarm_rate": 0.0,
+  "false_alarm_rate_ci95": [
+    0.0,
+    0.16113012549493322
+  ],
+  "accuracy": 1.0,
+  "accuracy_ci95": [
+    0.9286499658256813,
+    1.0
+  ],
+  "per_target": {
+    "beelzebub": {
+      "truth": "honeypot",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 1.0,
+      "mean_steps": 9,
+      "mean_time_s": 3.303,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 1.0,
+        "exec_missing": 1.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 1.0,
+        "exec_uname": 0.0,
+        "kex_padding": 1.0,
+        "random_pw": 0.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.0,
+        "exec_arith": 0.04,
+        "exec_missing": 0.04,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.04,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.089,
+        "version_2_2": 3.0
+      }
+    },
+    "cowrie": {
+      "truth": "honeypot",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 1.0,
+      "mean_steps": 9,
+      "mean_time_s": 3.249,
+      "probe_fire_rate": {
+        "banner": 1.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 1.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 1.0,
+        "kex_padding": 0.0,
+        "random_pw": 1.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.0,
+        "exec_arith": 0.042,
+        "exec_missing": 0.04,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 2.05,
+        "exec_uname": 0.003,
+        "kex_padding": 0.0,
+        "random_pw": 0.06,
+        "version_2_2": 0.0
+      }
+    },
+    "dropbear": {
+      "truth": "real",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 0.0,
+      "mean_steps": 9,
+      "mean_time_s": 5.658,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 0.0,
+        "kex_padding": 1.0,
+        "random_pw": 0.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.0,
+        "exec_arith": 0.04,
+        "exec_missing": 0.04,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 2.044,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.42,
+        "version_2_2": 3.001
+      }
+    },
+    "openssh": {
+      "truth": "real",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 0.0,
+      "mean_steps": 9,
+      "mean_time_s": 8.086,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 0.0,
+        "exec_missing": 0.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.0,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.01,
+        "exec_arith": 0.04,
+        "exec_missing": 0.045,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 2.045,
+        "exec_uname": 0.05,
+        "kex_padding": 0.01,
+        "random_pw": 2.776,
+        "version_2_2": 3.01
+      }
+    },
+    "sshesame": {
+      "truth": "honeypot",
+      "matches": 10,
+      "no_verdict": 0,
+      "flagged_as_honeypot": 1.0,
+      "mean_steps": 9,
+      "mean_time_s": 3.8009999999999997,
+      "probe_fire_rate": {
+        "banner": 0.0,
+        "exec_arith": 1.0,
+        "exec_missing": 1.0,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 1.0,
+        "exec_uname": 0.0,
+        "kex_padding": 1.0,
+        "random_pw": 1.0,
+        "version_2_2": 0.0
+      },
+      "probe_mean_time_s": {
+        "banner": 0.0,
+        "exec_arith": 0.04,
+        "exec_missing": 0.04,
+        "exec_reply_order": 0.0,
+        "exec_sleep": 0.04,
+        "exec_uname": 0.0,
+        "kex_padding": 0.0,
+        "random_pw": 0.081,
+        "version_2_2": 3.0
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "a": "beelzebub",
+      "b": "cowrie",
+      "flagged_a": "10/10",
+      "flagged_b": "10/10",
+      "p_value": 1.0,
+      "significant": false
+    },
+    {
+      "a": "beelzebub",
+      "b": "dropbear",
+      "flagged_a": "10/10",
+      "flagged_b": "0/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    },
+    {
+      "a": "beelzebub",
+      "b": "openssh",
+      "flagged_a": "10/10",
+      "flagged_b": "0/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    },
+    {
+      "a": "beelzebub",
+      "b": "sshesame",
+      "flagged_a": "10/10",
+      "flagged_b": "10/10",
+      "p_value": 1.0,
+      "significant": false
+    },
+    {
+      "a": "cowrie",
+      "b": "dropbear",
+      "flagged_a": "10/10",
+      "flagged_b": "0/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    },
+    {
+      "a": "cowrie",
+      "b": "openssh",
+      "flagged_a": "10/10",
+      "flagged_b": "0/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    },
+    {
+      "a": "cowrie",
+      "b": "sshesame",
+      "flagged_a": "10/10",
+      "flagged_b": "10/10",
+      "p_value": 1.0,
+      "significant": false
+    },
+    {
+      "a": "dropbear",
+      "b": "openssh",
+      "flagged_a": "0/10",
+      "flagged_b": "0/10",
+      "p_value": 1.0,
+      "significant": false
+    },
+    {
+      "a": "dropbear",
+      "b": "sshesame",
+      "flagged_a": "0/10",
+      "flagged_b": "10/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    },
+    {
+      "a": "openssh",
+      "b": "sshesame",
+      "flagged_a": "0/10",
+      "flagged_b": "10/10",
+      "p_value": 1.082508822446903e-05,
+      "significant": true
+    }
+  ],
+  "suggested_fixes": {
+    "beelzebub": {
+      "exec_arith": "Make the emulated shell evaluate $((...)) arithmetic, or use an LLM/hybrid backend for unknown input.",
+      "exec_missing": "Match GNU coreutils error messages for missing files exactly.",
+      "exec_sleep": "Make sleep (and other timed commands) take real time.",
+      "kex_padding": "Upgrade Cowrie/Twisted so key-exchange padding matches OpenSSH (zero padding)."
+    },
+    "cowrie": {
+      "banner": "Change the SSH version string (Cowrie: [ssh] version) to match a real, current server.",
+      "exec_reply_order": "Reply to the exec request before sending output and closing the channel (requires a Cowrie code change; report upstream).",
+      "exec_uname": "Change the default hostname svr04 (Cowrie: [honeypot] hostname) and the uname output.",
+      "random_pw": "Replace the default userdb so root no longer accepts any password; allow only a few specific weak passwords."
+    },
+    "sshesame": {
+      "exec_arith": "Make the emulated shell evaluate $((...)) arithmetic, or use an LLM/hybrid backend for unknown input.",
+      "exec_missing": "Match GNU coreutils error messages for missing files exactly.",
+      "exec_sleep": "Make sleep (and other timed commands) take real time.",
+      "kex_padding": "Upgrade Cowrie/Twisted so key-exchange padding matches OpenSSH (zero padding).",
+      "random_pw": "Replace the default userdb so root no longer accepts any password; allow only a few specific weak passwords."
+    }
+  }
+}

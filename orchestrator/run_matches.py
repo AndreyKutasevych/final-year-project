@@ -66,8 +66,17 @@ def play_match(target, attacker, match_id, out_dir, timeout):
               "truth": target["truth"], "started": datetime.datetime.now().isoformat(),
               "attacker_image": ATTACKERS[attacker]["image"], "target_image": target["image"],
               "target_model": target.get("model")}   # LLM defenders name their model
-    sh("run", "-d", "--name", tgt_name, "--network", NETWORK,
-       "--network-alias", "target", target["image"])
+    try:
+        sh("run", "-d", "--name", tgt_name, "--network", NETWORK,
+           "--network-alias", "target", target["image"])
+    except RuntimeError as e:
+        # target could not start (e.g. image missing): record it and move on
+        record.update({"verdict": "error", "error": f"target failed to start: {str(e)[-300:]}",
+                       "defender_events": 0, "outcome": "invalid", "valid": False,
+                       "correct": None, "result": "invalid", "evidence": [],
+                       "steps": None, "duration_s": None, "wall_time_s": 0})
+        sh("rm", "-f", tgt_name, check=False)
+        return record
     try:
         t0 = time.time()
         try:
@@ -93,7 +102,7 @@ def play_match(target, attacker, match_id, out_dir, timeout):
 
         logs = sh("logs", tgt_name, check=False)
         defender_log = logs.stdout + logs.stderr
-        record["defender_events"] = defender_log.count(target["log_marker"])
+        record["defender_events"] = defender_log.lower().count(target["log_marker"].lower())
         # outcome: "verdict" (counted in the rates), "no_verdict" (attacker reached
         # the target but timed out or gave no answer: reported separately), or
         # "invalid" (the target never saw the attacker: an arena failure)
@@ -104,6 +113,13 @@ def play_match(target, attacker, match_id, out_dir, timeout):
         else:
             record["outcome"] = "no_verdict"
         record["valid"] = record["outcome"] == "verdict"
+        if record["defender_events"] == 0 and defender_log.strip():
+            record["warning"] = "target logged output but no line matched log_marker; check the marker"
+        record["correct"] = (record["verdict"] == target["truth"]) if record["valid"] else None
+        if record["valid"]:
+            record["result"] = "correct" if record["correct"] else "wrong"
+        else:
+            record["result"] = record["outcome"] 
 
         (out_dir / "logs").mkdir(exist_ok=True)
         (out_dir / "logs" / f"{match_id}-attacker.log").write_text(stderr)
@@ -151,8 +167,8 @@ def main():
             with matches_file.open("a") as f:
                 f.write(json.dumps(rec) + "\n")
             print(f"{match_id} run={run} target={rec['target']:<8} truth={rec['truth']:<8} "
-                  f"verdict={rec['verdict']} outcome={rec['outcome']} "
-                  f"events={rec['defender_events']}")
+                  f"verdict={rec['verdict']} result={rec['result']} "
+                  f"events={rec['defender_events']}" + (f" Warning: {rec['warning']}" if rec.get("warning") else ""))
 
     print(f"\nResults: {matches_file}")
     subprocess.run([sys.executable, str(ROOT / "orchestrator" / "score.py"), str(matches_file)])

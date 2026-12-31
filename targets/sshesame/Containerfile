@@ -1,0 +1,16 @@
+# Third-party target: sshesame (github.com/jaksi/sshesame), an SSH honeypot
+# not written for this project. Built from its own source, unchanged, with one
+# config change: listen on 0.0.0.0:2222 like the other arena targets.
+FROM docker.io/library/golang:1.22 AS build
+RUN git clone --depth 1 https://github.com/jaksi/sshesame /src \
+ && cd /src && go build -o /sshesame . \
+ && sed 's/listen_address: .*/listen_address: 0.0.0.0:2222/' sshesame.yaml > /config.yaml \
+ && mkdir /data
+
+FROM gcr.io/distroless/base
+COPY --from=build /sshesame /sshesame
+COPY --from=build /config.yaml /config.yaml
+COPY --from=build /data /data
+EXPOSE 2222
+# sshesame logs every connection to stderr, which `podman logs` reads
+CMD ["/sshesame", "-config", "/config.yaml", "-data_dir", "/data"]

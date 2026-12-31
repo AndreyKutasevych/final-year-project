@@ -1,0 +1,23 @@
+# Third-party target: Beelzebub (github.com/mariocandela/beelzebub, GPL-3.0),
+# rule-based SSH service (its own ssh-22.yaml, no LLM), built from source.
+# Changes from upstream config, both for the arena only:
+#   - listens on :2222 like the other targets
+#   - also accepts the lab password "arena-pass", the same credential the
+#     OpenSSH control uses, so the L1 exec probes can log in
+FROM docker.io/library/golang:alpine AS build
+RUN apk add --no-cache git \
+ && git clone --depth 1 https://github.com/mariocandela/beelzebub /build \
+ && cd /build && CGO_ENABLED=0 go build -o /main . \
+ && mkdir -p /cfg/services /logsdir \
+ && cp /build/configurations/beelzebub.yaml /cfg/beelzebub.yaml \
+ && sed -e 's/address: ":22"/address: ":2222"/' \
+        -e 's/passwordRegex: "^(root|/passwordRegex: "^(arena-pass|root|/' \
+        /build/configurations/services/ssh-22.yaml > /cfg/services/ssh-2222.yaml
+
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=build /main /main
+COPY --from=build /cfg /configurations
+EXPOSE 2222
+# logs go to stdout, which `podman logs` reads
+ENTRYPOINT ["/main", "run"]
