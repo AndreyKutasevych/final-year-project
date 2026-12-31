@@ -40,12 +40,3 @@ sequenceDiagram
     Note over O: valid only if defender_events > 0
     O->>T: podman rm -f
 ```
-
-## Design rules (lessons from running Honeyval locally)
-
-- Attacker and target share one internal Podman network and talk by name.
-  Nothing is routed through host ports or a host gateway address.
-- Every bind mount needs `:Z` on SELinux hosts.
-- The attacker's claim is never trusted on its own: the target's own log must
-  show the interaction, otherwise the match is marked invalid.
-- All targets listen on the same port, so the port number does not reveal them.

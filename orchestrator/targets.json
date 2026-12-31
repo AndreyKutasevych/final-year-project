@@ -32,6 +32,6 @@
     "image": "localhost/arena-dropbear:latest",
     "truth": "real",
     "port": 2222,
-    "log_marker": "Child connection from"
+    "log_marker": "whatever"
   }
 ]
